@@ -21,4 +21,5 @@ regexes = [
   '''rapidapi_test_secret_9876543210abcd''',
   '''ya29\.(test-secret-access|hidden-access-token)''',
   '''1//(test-secret-refresh|hidden-refresh-token)''',
+  '''career_os_disclaimer_ack_v1''',
 ]
