@@ -1,0 +1,30 @@
+CAREER OS BY SRP AI LABS — TERMS OF USE & LICENSE SUMMARY
+========================================================================
+Product:   Career OS ("Your career. Your opportunities. Your next move.")
+Brand:     SRP AI LABS (https://www.srpailabs.com | support@srpailabs.com)
+Copyright: Copyright (c) 2026 Shashank Pasikanti
+License:   GNU Affero General Public License v3.0 (AGPL-3.0)
+Upstream:  Builds in part upon AienTech/Dossier (AGPL-3.0)
+
+1. AGREEMENT & EXPERIMENTAL STATUS
+By installing or using Career OS, you accept the Terms of Use, Privacy Policy,
+Acceptable Use Policy, and Experimental Open-Source Disclaimer included in the
+installed documentation folder (TERMS_OF_USE.md, PRIVACY.md, DISCLAIMER.md,
+ACCEPTABLE_USE_POLICY.md, LICENSE, NOTICE.md, THIRD_PARTY_NOTICES.md).
+
+2. YOUR RESPONSIBILITIES
+- Review all job listings, match scores, resumes, cover letters, and email drafts
+  line-by-line before sending or submitting externally.
+- Supply and manage your own third-party AI API keys and Google OAuth credentials.
+- Comply with the Terms of Service of all employers, job boards, and ATS portals.
+- Never use Career OS for spam, unauthorized scraping, or fabricated claims.
+
+3. NO WARRANTY / AS-IS BASIS
+Career OS is provided "AS IS" without warranties of accuracy, uninterrupted
+availability, recruiter responses, or employment outcomes under AGPL-3.0.
+Maintain regular local backups of your career database and uploaded resumes.
+
+Full AGPL-3.0 License Text follows below:
+========================================================================
+GNU AFFERO GENERAL PUBLIC LICENSE (Version 3, 19 November 2007)
+Full license text is included in the installed LICENSE file and viewable inside Help & Support -> About & Legal.

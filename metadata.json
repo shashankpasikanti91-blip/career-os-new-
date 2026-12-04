@@ -1,0 +1,6 @@
+{
+  "name": "Career OS",
+  "description": "AI-powered automated job discovery, profile matching, tailored resume and cover letter generation, Gmail and Google Calendar automation, and full-lifecycle application tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

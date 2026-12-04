@@ -1,0 +1,59 @@
+name: Security & Secret Hygiene CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check Repository Hygiene & Forbidden Files
+        run: |
+          set -euo pipefail
+          # Ensure no tracked secret/data/db artifacts
+          forbidden=$(git ls-files | grep -E '^(data/|backups/|\.env$|\.env\.local$|\.env\.production$|firebase-applet-config\.json$)|(\.db$|\.sqlite$|\.sqlite3$|\.pem$|\.key$|service-account.*\.json$)' || true)
+          if [ -n "$forbidden" ]; then
+            echo "Forbidden sensitive or database files found in Git index:"
+            echo "$forbidden"
+            exit 1
+          fi
+          # Ensure LICENSE and DISCLAIMER.md exist
+          test -f LICENSE
+          test -f DISCLAIMER.md
+          # Check hardcoded secret patterns in source, docs, and deploy scripts
+          if grep -rnE '(AIzaSy[0-9A-Za-z_-]{25,}|GOCSPX-[0-9A-Za-z_-]{20,}|sk-proj-[0-9A-Za-z_-]{20,}|sk-or-v1-[0-9A-Za-z_-]{20,}|apify_api_[0-9A-Za-z_-]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' src server.ts scripts docs deploy README.md .env.example; then
+            echo "Potential hardcoded credential detected!"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript Lint Check
+        run: npm run lint
+
+      - name: Build Verification
+        run: npm run build
+
+      - name: Run Career OS Tests
+        run: npx tsx --test tests/career-os.test.ts

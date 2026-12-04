@@ -1,0 +1,24 @@
+CAREER OS BY SRP AI LABS — PRIVACY & INSTALLATION NOTICE
+========================================================================
+Welcome to the Career OS Windows 11 Installer.
+
+WHAT WILL BE INSTALLED:
+- Career OS desktop web application running locally at http://127.0.0.1:3017
+- Bundled SHA-256 verified Windows x64 Node.js 22 LTS runtime (.runtime\node)
+- Local embedded SQLite database (no Docker or PostgreSQL required)
+
+PRIVACY & DATA OWNERSHIP:
+- Your career profile, uploaded resumes, job evaluations, Application Tracker
+  records, encrypted API keys, and Google OAuth tokens stay strictly on THIS PC.
+- Connecting Google Workspace (Gmail, Calendar, Drive, Docs) is optional and uses
+  your own authorized scopes. Disconnect or revoke anytime in Calendar & Mail.
+- Personal AI API keys are optional and require explicit notice acknowledgement
+  before saving. Core tracking and Quick Skill Match work without any API key.
+- Optional Activity Metadata sharing with SRP AI LABS is strictly OFF by default.
+
+UPGRADES & SAFE UNINSTALL:
+- Reinstalling or upgrading preserves your existing database, resumes, and .env.
+- Uninstalling keeps your personal data by default unless you explicitly opt to
+  erase personal files.
+
+Support: support@srpailabs.com  |  Website: https://www.srpailabs.com

@@ -1,0 +1,18 @@
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+Everyone is permitted to copy and distribute verbatim copies
+of this license document, but changing it is not allowed.
+
+Attribution & Derivative Work Notice:
+Career OS is derived from the open-source AienTech/Dossier architecture and
+includes original architectural, integration, UI, and automation enhancements:
+Copyright (c) 2026 Shashank Pasikanti (https://github.com/shashankpasikanti/Career-OS)
+
+All modifications and derivative distributions must remain licensed under
+the terms of the GNU Affero General Public License v3.0 (AGPL-3.0).
+
+Full license text: https://www.gnu.org/licenses/agpl-3.0.txt
+See NOTICE.md for detailed attribution and third-party dependency licenses.
+

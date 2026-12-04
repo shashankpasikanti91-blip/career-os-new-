@@ -1,0 +1,44 @@
+name: Build, Test & Package Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript Lint Check
+        run: npm run lint
+
+      - name: Production Vite Build
+        run: npm run build
+
+      - name: Run Career OS Automated Tests
+        run: npx tsx --test tests/career-os.test.ts
+
+      - name: Package Windows 11 Release Bundle
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          mkdir -p release-bundle
+          rsync -av --exclude='.git' --exclude='node_modules' --exclude='dist' --exclude='data' --exclude='backups' --exclude='.env' ./ release-bundle/
+          cd release-bundle && zip -r ../career-os-windows11.zip .
+
+      - name: Upload GitHub Release Asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: career-os-windows11.zip

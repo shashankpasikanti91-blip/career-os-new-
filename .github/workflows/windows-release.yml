@@ -1,0 +1,85 @@
+name: Build Windows 11 Self-Contained Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-windows-release:
+    name: Windows x64 Portable ZIP & Inno Setup Installer
+    runs-on: windows-latest
+    steps:
+      - name: 1. Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 2. Install Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 3. Install dependencies (npm ci)
+        run: npm ci
+
+      - name: 4. Run TypeScript checks
+        run: npm run lint
+
+      - name: 5. Run Vite production build
+        run: npm run build
+
+      - name: 6. Run complete Career OS automated test suite
+        run: npx tsx --test tests/career-os.test.ts
+
+      - name: 7. Build Express production backend
+        run: npm run build:server
+
+      - name: 8-10. Stage portable Node 22 x64 runtime, production node_modules, and CareerOS-Windows-Portable.zip
+        run: npm run bundle:win
+
+      - name: 11. Run smoke tests using packaged Windows runtime and production dependencies
+        run: node scripts/windows-smoke-test.mjs
+
+      - name: 12. Install Inno Setup 6
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+            $innoDir = "C:\Program Files (x86)\Inno Setup 6"
+            if (Test-Path $innoDir) {
+              "$innoDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            }
+          }
+
+      - name: 13. Compile CareerOS-Setup-x64.exe
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) { $iscc = Get-Item "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" -ErrorAction Stop }
+          & $iscc deploy\windows\CareerOS-Installer.iss
+
+      - name: 14. Verify EXE installer (fresh install, launch, workspaces, resume, discovery, tracker, restart, upgrade & data-preserving uninstall)
+        shell: pwsh
+        run: |
+          $zipFile = "release\CareerOS-Windows-Portable.zip"
+          $exeFile = "release\CareerOS-Setup-x64.exe"
+          if (-not (Test-Path $zipFile)) { throw "Missing $zipFile" }
+          if (-not (Test-Path $exeFile)) { throw "Missing $exeFile" }
+
+          Write-Host "ZIP size: $((Get-Item $zipFile).Length) bytes"
+          Write-Host "EXE size: $((Get-Item $exeFile).Length) bytes"
+
+          $testInstallDir = Join-Path $env:RUNNER_TEMP "CareerOS-Installed-Verify"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\windows-installer-verify.ps1" -InstallerExe $exeFile -InstallDir $testInstallDir
+
+      - name: 15. Upload Windows ZIP and Setup EXE as workflow artifacts (no auto GitHub Release publish)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CareerOS-Windows-x64-Distribution
+          path: |
+            release/CareerOS-Windows-Portable.zip
+            release/CareerOS-Setup-x64.exe
+          if-no-files-found: error
