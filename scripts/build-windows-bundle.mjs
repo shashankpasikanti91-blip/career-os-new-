@@ -98,14 +98,19 @@ async function resolveAndVerifyWindowsNodeZip() {
   return { zipPath: cachedZipPath, zipName, expectedSha };
 }
 
+function runEncodedPowerShell(script) {
+  const encoded = Buffer.from(script, 'utf16le').toString('base64');
+  execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded], { stdio: 'inherit' });
+}
+
 function extractZip(zipFile, destDir) {
-  fs.rmSync(destDir, { recursive: true, force: true });
+  fs.rmSync(destDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   fs.mkdirSync(destDir, { recursive: true });
   if (process.platform === 'win32') {
-    execFileSync(
-      'powershell.exe',
-      ['-NoProfile', '-Command', `Expand-Archive -Path '${zipFile.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`],
-      { stdio: 'inherit' }
+    const zipEsc = zipFile.replace(/'/g, "''");
+    const dstEsc = destDir.replace(/'/g, "''");
+    runEncodedPowerShell(
+      `$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('${zipEsc}', '${dstEsc}')`
     );
   } else {
     try {
@@ -117,18 +122,12 @@ function extractZip(zipFile, destDir) {
 }
 
 function createZipFromDirContents(sourceDir, outZipPath) {
-  fs.rmSync(outZipPath, { force: true, maxRetries: 5, retryDelay: 200 });
+  fs.rmSync(outZipPath, { force: true, maxRetries: 10, retryDelay: 300 });
   if (process.platform === 'win32') {
     const srcEsc = sourceDir.replace(/'/g, "''");
     const dstEsc = outZipPath.replace(/'/g, "''");
-    execFileSync(
-      'powershell.exe',
-      [
-        '-NoProfile',
-        '-Command',
-        `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${srcEsc}', '${dstEsc}', [System.IO.Compression.CompressionLevel]::Optimal, $false)`,
-      ],
-      { stdio: 'inherit' }
+    runEncodedPowerShell(
+      `$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${srcEsc}', '${dstEsc}', [System.IO.Compression.CompressionLevel]::Optimal, $false)`
     );
   } else {
     execFileSync(
@@ -242,7 +241,7 @@ async function main() {
   execSync('npm run build:server', { stdio: 'inherit' });
 
   console.log('3. Staging clean distribution directory (excluding secrets, .env, data/, backups/, .git/)...');
-  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.rmSync(outDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   fs.mkdirSync(outDir, { recursive: true });
 
   const filesToCopy = [
@@ -289,8 +288,12 @@ async function main() {
   const innerRuntimeDir = path.join(tempExtractDir, extractedEntries[0].name);
   const targetRuntimeDir = path.join(outDir, '.runtime', 'node');
   fs.mkdirSync(path.dirname(targetRuntimeDir), { recursive: true });
-  fs.cpSync(innerRuntimeDir, targetRuntimeDir, { recursive: true });
-  fs.rmSync(tempExtractDir, { recursive: true, force: true });
+  try {
+    fs.renameSync(innerRuntimeDir, targetRuntimeDir);
+  } catch {
+    fs.cpSync(innerRuntimeDir, targetRuntimeDir, { recursive: true });
+  }
+  fs.rmSync(tempExtractDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 
   const bundledNodeExe = path.join(targetRuntimeDir, 'node.exe');
   assertPeWin64Binary(bundledNodeExe);
@@ -299,7 +302,7 @@ async function main() {
   console.log('5. Installing production-only dependencies (npm ci --omit=dev)...');
   const npmCiCmd =
     process.platform === 'win32'
-      ? 'npm ci --omit=dev --no-audit --no-fund'
+      ? 'npm ci --omit=dev --no-audit --no-fund --prefer-offline'
       : 'npm ci --omit=dev --os=win32 --cpu=x64 --no-audit --no-fund';
   execSync(npmCiCmd, { cwd: outDir, stdio: 'inherit' });
 
@@ -346,6 +349,6 @@ Quick Start (Windows 11):
 }
 
 main().catch((err) => {
-  console.error('Windows bundle build FAILED:', err.message);
+  console.error('Windows bundle build FAILED:', err?.stack || err?.message || err);
   process.exit(1);
 });

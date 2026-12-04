@@ -59,7 +59,13 @@ if ($doRemoveData) {
     Write-Host "Removing local user data, backups, and .env as explicitly confirmed..." -ForegroundColor Red
     foreach ($p in @("data", "backups", ".env")) {
         $full = Join-Path $repoRoot $p
-        if (Test-Path $full) { Remove-Item $full -Recurse -Force -ErrorAction SilentlyContinue }
+        for ($try = 0; $try -lt 5 -and (Test-Path $full); $try++) {
+            try {
+                Remove-Item $full -Recurse -Force -ErrorAction Stop
+            } catch {
+                Start-Sleep -Milliseconds 250
+            }
+        }
     }
     Write-Host "Local Career OS runtime and personal data removed cleanly." -ForegroundColor Green
 } else {
