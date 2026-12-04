@@ -93,6 +93,17 @@ function startServerProcess(workDir, port, runtimeBinary) {
 async function stopServerProcess(proc) {
   if (!proc || !proc.child) return;
   if (proc.child.exitCode === null) {
+    if (process.platform === 'win32' && proc.child.pid) {
+      try {
+        execFileSync('taskkill', ['/PID', String(proc.child.pid), '/T', '/F'], { stdio: 'ignore' });
+      } catch {
+        try {
+          proc.child.kill();
+        } catch {}
+      }
+      await new Promise((r) => setTimeout(r, 300));
+      return;
+    }
     proc.child.kill('SIGTERM');
     await new Promise((resolve) => {
       const timer = setTimeout(() => {
@@ -442,7 +453,7 @@ async function main() {
     console.log(JSON.stringify(report, null, 2));
   } finally {
     await stopServerProcess(serverProc);
-    fs.rmSync(tmpInstallDir, { recursive: true, force: true });
+    fs.rmSync(tmpInstallDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 250 });
   }
 }
 

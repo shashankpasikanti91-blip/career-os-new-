@@ -46,11 +46,24 @@
 
 ## Installation Options (Windows 11)
 
-Career OS runs locally on **Windows 11** on default loopback port **`3017`** (`http://127.0.0.1:3017`) using either **Option A (Docker + PostgreSQL 16)** or **Option B (No Docker: Node.js + Embedded SQLite)**. Docker and PostgreSQL are completely optional when using Option B.
+> **Important for End Users:** Do **not** click GitHub's **`Code -> Download ZIP`** (that ~1.1 MB ZIP is only developer source code). Instead, download the ready-to-run Windows installer from **Releases** (or **Actions -> Build Windows 11 Self-Contained Installer -> Artifacts -> `CareerOS-Windows-x64-Distribution`**).
 
-### Option A — Windows 11 + Docker Desktop + PostgreSQL 16 (Recommended)
+### Option 1 — Self-Contained Windows 11 Installer (Recommended for Everyone)
+No Docker, PostgreSQL, Git, Node.js, or administrator rights required. Everything runs locally on `http://127.0.0.1:3017` using embedded SQLite.
+1. Download **`CareerOS-Setup-x64.exe`** from the repository **Releases** page (or from the **Actions** `CareerOS-Windows-x64-Distribution` artifact).
+2. Double-click **`CareerOS-Setup-x64.exe`**, accept the Terms & Privacy notice, choose shortcuts, and click **Install** -> **Finish** to launch Career OS automatically.
+3. **Portable ZIP Alternative:** Download **`CareerOS-Windows-Portable.zip`**, extract it anywhere, and double-click **`Setup-CareerOS.cmd`** (in the extracted root folder or inside `deploy\windows\`).
+
+### Which file to click inside `deploy\windows\` (if running from extracted ZIP/source)
+Inside `deploy\windows\`, there are helper scripts—you only ever need these **3 files**:
+- **`Setup-CareerOS`** (`Setup-CareerOS.cmd`) — **Double-click THIS ONE to install and launch Career OS.**
+- **`CareerOS-Local-Launcher`** (`CareerOS-Local-Launcher.bat`) — Double-click later to start Career OS (your Desktop shortcut also runs this).
+- **`Uninstall-CareerOS`** (`Uninstall-CareerOS.ps1`) — Uninstalls Career OS cleanly while keeping your personal database and resumes safe by default.
+*(Source fallback PowerShell command: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .\deploy\windows\install-local.ps1`, stop cleanly: `.\deploy\windows\stop-local.ps1`, backup SQLite DB: `.\deploy\windows\backup-local.ps1`.)*
+
+### Option 2 — Windows 11 + Docker Desktop + PostgreSQL 16 (Advanced / Multi-Workspace)
 1. **Install Prerequisites**: Install [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/) (with WSL 2 enabled) and start Docker Desktop until it shows green/running.
-2. **Download or Clone**: Download the repository ZIP from <https://github.com/shashankpasikanti/Career-OS> (and extract it) **or** run `git clone https://github.com/shashankpasikanti/Career-OS.git`.
+2. **Clone Repository**: Run `git clone https://github.com/shashankpasikanti/Career-OS.git` (or your fork/repository URL).
 3. **Run the Installer** (from PowerShell inside the Career OS folder):
    ```powershell
    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
@@ -61,21 +74,6 @@ Career OS runs locally on **Windows 11** on default loopback port **`3017`** (`h
    - Start: `.\deploy\windows\start.ps1` (or Desktop shortcut)
    - Stop: `.\deploy\windows\stop.ps1`
    - Backup PostgreSQL + JSON: `.\deploy\windows\backup.ps1`
-
-### Option B — Windows 11 Without Docker (Node.js 22+ & Embedded SQLite)
-1. **Install Prerequisites**: Install **Node.js 22 LTS or newer** from <https://nodejs.org/> (includes `npm` and Node's built-in `node:sqlite` engine—no separate SQLite binary install needed).
-2. **Download or Clone**: Extract the ZIP or clone <https://github.com/shashankpasikanti/Career-OS.git>.
-3. **Run the Local SQLite Installer** (from PowerShell inside the folder):
-   ```powershell
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   .\deploy\windows\install-local.ps1
-   ```
-4. **What `install-local.ps1` Does**: Verifies `node >= 22`, sets `POSTGRES_HOST=""` and `DATABASE_URL=""` in `.env` with fresh encryption secrets on `PORT=3017`, installs dependencies (`npm ci` / `npm install`), builds the frontend (`npm run build`), initializes `data\career-os.db` on first server start, opens `http://127.0.0.1:3017`, and offers a **Career OS (Local SQLite)** Desktop shortcut (`deploy\windows\CareerOS-Local-Launcher.bat`).
-5. **Start / Stop / Where Local Data Is Stored**:
-   - Start: `.\deploy\windows\start-local.ps1` (or double-click `deploy\windows\CareerOS-Local-Launcher.bat`)
-   - Stop cleanly: `.\deploy\windows\stop-local.ps1`
-   - Local database & uploads folder: `data\career-os.db`, `data\uploads\resumes\`, `data\generated\`, and logs in `data\logs\`
-   - Backup SQLite DB: `.\deploy\windows\backup-local.ps1` (saved to `backups\`)
 
 ---
 

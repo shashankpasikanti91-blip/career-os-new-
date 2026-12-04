@@ -32,8 +32,9 @@ Welcome to **Career OS**! This step-by-step guide is written for everyday job se
 ## Step 1: First-Time Setup
 
 ### 1.1 Install Career OS on Windows 11
-- **Option A (Docker Desktop + PostgreSQL 16):** Install Docker Desktop (WSL 2), extract Career OS, run `.\deploy\windows\install.ps1` in PowerShell, and wait for your browser to open `http://127.0.0.1:3017`.
-- **Option B (Beginner Quick Start — No Docker Required):** Download and run **`CareerOS-Setup-x64.exe`** (or extract **`CareerOS-Windows-Portable.zip`** and double-click `deploy\windows\Setup-CareerOS.cmd`). Both bundle the SHA-256 verified Windows x64 Node.js 22 runtime, production dependencies, and embedded SQLite (`http://127.0.0.1:3017`)—no Docker, PostgreSQL, or global Node.js required. Stop anytime with `.\deploy\windows\stop-local.ps1` and uninstall safely (preserving your data) with `.\deploy\windows\Uninstall-CareerOS.ps1`.
+- **Option A (Beginner Quick Start — Recommended):** Download **`CareerOS-Setup-x64.exe`** (or **`CareerOS-Windows-Portable.zip`**) from the repository **Releases** page (or **Actions -> Build Windows 11 Self-Contained Installer -> Artifacts**). Do **not** use GitHub's `Code -> Download ZIP` (which is only developer source code). Both packages bundle Node.js 22, dependencies, and embedded SQLite (`http://127.0.0.1:3017`)—no Docker, PostgreSQL, or global Node.js required.
+- **If running from an extracted folder (`deploy\windows\`):** Double-click **`Setup-CareerOS`** (`Setup-CareerOS.cmd`) to install, **`CareerOS-Local-Launcher`** (`CareerOS-Local-Launcher.bat`) to launch later, and **`Uninstall-CareerOS`** (`Uninstall-CareerOS.ps1`) to uninstall cleanly while keeping your personal data safe by default.
+- **Option B (Docker Desktop + PostgreSQL 16):** Install Docker Desktop (WSL 2), clone/extract Career OS, run `.\deploy\windows\install.ps1` in PowerShell, and wait for your browser to open `http://127.0.0.1:3017`.
 
 ### 1.2 Create or Claim Your Private Workspace
 - Career OS provides **3 isolated workspaces** (`user-1`, `user-2`, `user-3`) selectable from the top bar so family members or profiles never mix resumes or trackers.

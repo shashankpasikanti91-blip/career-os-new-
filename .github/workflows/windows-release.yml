@@ -43,23 +43,29 @@ jobs:
       - name: 11. Run smoke tests using packaged Windows runtime and production dependencies
         run: node scripts/windows-smoke-test.mjs
 
-      - name: 12. Install Inno Setup 6
+      - name: 12. Ensure Inno Setup 6 is installed
         shell: pwsh
         run: |
-          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) {
+          $defaultIscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+          if ((-not $cmd) -and (-not (Test-Path $defaultIscc))) {
             choco install innosetup -y --no-progress
-            $innoDir = "C:\Program Files (x86)\Inno Setup 6"
-            if (Test-Path $innoDir) {
-              "$innoDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-            }
+          }
+          $innoDir = "C:\Program Files (x86)\Inno Setup 6"
+          if (Test-Path $innoDir) {
+            "$innoDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           }
 
       - name: 13. Compile CareerOS-Setup-x64.exe
         shell: pwsh
         run: |
-          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
-          if (-not $iscc) { $iscc = Get-Item "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" -ErrorAction Stop }
-          & $iscc deploy\windows\CareerOS-Installer.iss
+          $isccExe = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $isccExe)) {
+            $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+            if ($cmd) { $isccExe = $cmd.Source } else { throw "ISCC.exe not found after Inno Setup installation" }
+          }
+          & $isccExe "deploy\windows\CareerOS-Installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE" }
 
       - name: 14. Verify EXE installer (fresh install, launch, workspaces, resume, discovery, tracker, restart, upgrade & data-preserving uninstall)
         shell: pwsh
@@ -74,6 +80,7 @@ jobs:
 
           $testInstallDir = Join-Path $env:RUNNER_TEMP "CareerOS-Installed-Verify"
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\windows-installer-verify.ps1" -InstallerExe $exeFile -InstallDir $testInstallDir
+          if ($LASTEXITCODE -ne 0) { throw "windows-installer-verify.ps1 failed with exit code $LASTEXITCODE" }
 
       - name: 15. Upload Windows ZIP and Setup EXE as workflow artifacts (no auto GitHub Release publish)
         uses: actions/upload-artifact@v4

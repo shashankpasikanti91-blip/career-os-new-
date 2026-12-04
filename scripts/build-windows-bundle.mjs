@@ -117,14 +117,16 @@ function extractZip(zipFile, destDir) {
 }
 
 function createZipFromDirContents(sourceDir, outZipPath) {
-  fs.rmSync(outZipPath, { force: true });
+  fs.rmSync(outZipPath, { force: true, maxRetries: 5, retryDelay: 200 });
   if (process.platform === 'win32') {
+    const srcEsc = sourceDir.replace(/'/g, "''");
+    const dstEsc = outZipPath.replace(/'/g, "''");
     execFileSync(
       'powershell.exe',
       [
         '-NoProfile',
         '-Command',
-        `Compress-Archive -Path '${path.join(sourceDir, '*').replace(/'/g, "''")}' -DestinationPath '${outZipPath.replace(/'/g, "''")}' -CompressionLevel Optimal -Force`,
+        `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory('${srcEsc}', '${dstEsc}', [System.IO.Compression.CompressionLevel]::Optimal, $false)`,
       ],
       { stdio: 'inherit' }
     );
@@ -327,6 +329,11 @@ Quick Start (Windows 11):
    - Use Uninstall-CareerOS.ps1 -RemoveUserData (or Start Menu erase shortcut) only if you want complete deletion.
 `;
   fs.writeFileSync(path.join(outDir, 'START_HERE_WINDOWS.txt'), readmeTxt, 'utf-8');
+  fs.writeFileSync(
+    path.join(outDir, 'Setup-CareerOS.cmd'),
+    `@echo off\r\ncd /d "%~dp0"\r\ncall "%~dp0deploy\\windows\\Setup-CareerOS.cmd" %*\r\n`,
+    'utf-8'
+  );
 
   if (!skipZip) {
     console.log('7. Creating portable distribution ZIP (release/CareerOS-Windows-Portable.zip)...');

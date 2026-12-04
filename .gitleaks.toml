@@ -1,0 +1,24 @@
+title = "Career OS Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow intentional placeholder examples and synthetic unit-test fixture tokens"
+paths = [
+  '''^tests/career-os\.test\.ts$''',
+  '''^scripts/live-acceptance-test\.ts$''',
+  '''^\.github/workflows/security\.yml$''',
+]
+regexes = [
+  '''AIza\.\.\.''',
+  '''GOCSPX-\.\.\.''',
+  '''sk-or-v1-\.\.\.''',
+  '''apify_api_\.\.\.''',
+  '''YOUR_GEMINI_API_KEY''',
+  '''sk-or-v1-test-credential-toggle-xyz99''',
+  '''sk-test-cross-source-mock-12345''',
+  '''rapidapi_test_secret_9876543210abcd''',
+  '''ya29\.(test-secret-access|hidden-access-token)''',
+  '''1//(test-secret-refresh|hidden-refresh-token)''',
+]

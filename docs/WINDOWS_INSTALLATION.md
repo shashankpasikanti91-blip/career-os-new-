@@ -1,12 +1,14 @@
-# Windows 11 Installation Guide (Docker + PostgreSQL 16 OR Local SQLite)
+# Windows 11 Installation Guide (One-Click EXE / Portable SQLite OR Docker + PostgreSQL 16)
+
+> **Where to Download:** Download **`CareerOS-Setup-x64.exe`** (or **`CareerOS-Windows-Portable.zip`**) from GitHub **Releases** or **Actions -> Build Windows 11 Self-Contained Installer -> Artifacts (`CareerOS-Windows-x64-Distribution`)**. Do **not** click `Code -> Download ZIP` unless you want raw source code.
 
 Career OS supports two Windows 11 installation paths:
-- **Option A (Recommended): Docker Desktop + PostgreSQL 16** — Best for multi-workspace concurrency, strong relational integrity, and clean isolated upgrades.
-- **Option B (No Docker): Local Node.js 22+ & Embedded SQLite** — Fastest single-user startup with zero Docker installation required.
+- **Option A (Beginner Quick Start — No Docker Required): Self-Contained Windows 11 x64 Edition** — Fastest one-click `.exe` or Portable ZIP setup with zero Docker, PostgreSQL, or global Node.js required.
+- **Option B (Docker Desktop + PostgreSQL 16)** — Best for multi-workspace concurrency, strong relational integrity, and clean isolated upgrades.
 
 ---
 
-## Option A (Recommended): Docker Desktop + PostgreSQL 16
+## Option B (Advanced): Docker Desktop + PostgreSQL 16
 
 ### Prerequisites
 1. **Windows 11** with WSL 2 enabled (`wsl --install` if not already set up).
@@ -33,7 +35,7 @@ Career OS supports two Windows 11 installation paths:
 
 ---
 
-## Option B (Beginner Quick Start — No Docker): Self-Contained Windows 11 x64 Edition
+## Option A (Beginner Quick Start — No Docker): Self-Contained Windows 11 x64 Edition
 
 ### Prerequisites
 - **None required beforehand!** Both **`CareerOS-Setup-x64.exe`** and **`CareerOS-Windows-Portable.zip`** bundle the official SHA-256 verified **Node.js 22 LTS Windows x64 runtime**, pre-installed **production dependencies**, compiled frontend/backend, and embedded **SQLite** database engine.
@@ -41,11 +43,12 @@ Career OS supports two Windows 11 installation paths:
 
 ### First-Time Setup
 1. **Recommended:** Download **`CareerOS-Setup-x64.exe`**, run it, accept the installation, and click **Finish** — Career OS initializes SQLite, generates unique per-PC `.env` encryption keys, configures `127.0.0.1:3017` (or next free port), creates your Desktop shortcut, and opens your browser automatically.
-2. **Portable ZIP Alternative:** Extract **`CareerOS-Windows-Portable.zip`** anywhere and double-click **`deploy\windows\Setup-CareerOS.cmd`**, or run in PowerShell:
+2. **Portable ZIP Alternative:** Extract **`CareerOS-Windows-Portable.zip`** anywhere and double-click **`Setup-CareerOS.cmd`** (at the extracted root or inside `deploy\windows\`), or run in PowerShell:
    ```powershell
    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
    .\deploy\windows\install-local.ps1
    ```
+   *(Inside `deploy\windows\`, users only ever need **`Setup-CareerOS`** to install, **`CareerOS-Local-Launcher`** to start later, and **`Uninstall-CareerOS`** to uninstall.)*
 
 ### Daily Commands & Safe Uninstall (Local SQLite)
 | Script | Purpose |
