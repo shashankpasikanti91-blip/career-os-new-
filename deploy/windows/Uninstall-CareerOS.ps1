@@ -55,7 +55,7 @@ if ($RemoveUserData) {
         if ($confirm -eq "ERASE") {
             $doRemoveData = $true
         } else {
-            Write-Host "Confirmation not entered — preserving all user data." -ForegroundColor Cyan
+            Write-Host "Confirmation not entered - preserving all user data." -ForegroundColor Cyan
         }
     }
 }

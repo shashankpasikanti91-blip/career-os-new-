@@ -222,7 +222,7 @@ if (-not (Test-Path ".env")) {
 
 Save-InstallCheckpoint "env_configured"
 
-# 4. Self-contained prebuilt check — skip downloads/builds completely when bundled runtime & prod dependencies are present
+# 4. Self-contained prebuilt check - skip downloads/builds completely when bundled runtime & prod dependencies are present
 $hasBundledRuntime = Test-Path ".runtime\node\node.exe"
 $hasPrebuiltUi = Test-Path "dist\index.html"
 $hasPrebuiltServer = Test-Path "dist-server\server.mjs"

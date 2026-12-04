@@ -101,7 +101,7 @@ begin
     begin
       Choice := MsgBox(
         'Career OS application files were uninstalled cleanly.' + #13#10#13#10 +
-        'KEEP MY DATA (Default — Recommended):' + #13#10 +
+        'KEEP MY DATA (Default - Recommended):' + #13#10 +
         'Your personal SQLite database, uploaded resumes, backups, and .env encryption keys remain safe in:' + #13#10 +
         ExpandConstant('{app}') + #13#10#13#10 +
         'Click NO to Keep My Data (recommended if upgrading or reinstalling).' + #13#10 +
@@ -111,7 +111,7 @@ begin
       if Choice = IDYES then
       begin
         ConfirmWipe := MsgBox(
-          'FINAL CONFIRMATION — PERMANENT DATA DELETION' + #13#10#13#10 +
+          'FINAL CONFIRMATION - PERMANENT DATA DELETION' + #13#10#13#10 +
           'Are you completely sure you want to permanently erase your SQLite database, uploaded resumes, backups, and .env secrets?' + #13#10 +
           'This action cannot be undone. Click NO to keep your data.',
           mbCriticalError, MB_YESNO or MB_DEFBUTTON2
