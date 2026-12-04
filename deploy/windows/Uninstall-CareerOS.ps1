@@ -16,19 +16,24 @@ if (Test-Path $stopScript) {
 }
 
 $desktop = [Environment]::GetFolderPath("Desktop")
-$desktopShortcut = Join-Path $desktop "Career OS.lnk"
-$legacyShortcut = Join-Path $desktop "Career OS (Local SQLite).lnk"
-foreach ($lnk in @($desktopShortcut, $legacyShortcut)) {
-    if (Test-Path $lnk) {
-        Remove-Item $lnk -Force -ErrorAction SilentlyContinue
-        Write-Host "Removed shortcut: $lnk"
+if (-not [string]::IsNullOrWhiteSpace($desktop)) {
+    $desktopShortcut = Join-Path $desktop "Career OS.lnk"
+    $legacyShortcut = Join-Path $desktop "Career OS (Local SQLite).lnk"
+    foreach ($lnk in @($desktopShortcut, $legacyShortcut)) {
+        if (Test-Path $lnk) {
+            Remove-Item $lnk -Force -ErrorAction SilentlyContinue
+            Write-Host "Removed shortcut: $lnk"
+        }
     }
 }
 
-$startMenuDir = Join-Path ([Environment]::GetFolderPath("Programs")) "Career OS"
-if (Test-Path $startMenuDir) {
-    Remove-Item $startMenuDir -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host "Removed Start Menu folder: $startMenuDir"
+$programsDir = [Environment]::GetFolderPath("Programs")
+if (-not [string]::IsNullOrWhiteSpace($programsDir)) {
+    $startMenuDir = Join-Path $programsDir "Career OS"
+    if (Test-Path $startMenuDir) {
+        Remove-Item $startMenuDir -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "Removed Start Menu folder: $startMenuDir"
+    }
 }
 
 foreach ($dirName in @(".runtime", "dist", "dist-server", "node_modules")) {

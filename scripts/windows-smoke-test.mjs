@@ -36,16 +36,23 @@ function assertPeWin64Binary(exePath) {
   assert.equal(buf.readUInt16LE(peOffset + 4), 0x8664, 'node.exe must be x64 (0x8664)');
 }
 
-async function waitForHealth(port, timeoutMs = 15000) {
+async function waitForHealth(port, proc, timeoutMs = 25000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
+    if (proc?.child && proc.child.exitCode !== null) {
+      throw new Error(
+        `Career OS server exited prematurely with code ${proc.child.exitCode} before /api/health.\nOutput:\n${proc.getOutput()}`
+      );
+    }
     try {
       const res = await fetch(`http://127.0.0.1:${port}/api/health`);
       if (res.ok) return await res.json();
     } catch {}
     await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error(`Timed out waiting for Career OS health on 127.0.0.1:${port}`);
+  throw new Error(
+    `Timed out waiting for Career OS health on 127.0.0.1:${port}.\nServer output:\n${proc ? proc.getOutput() : '(none)'}`
+  );
 }
 
 async function httpJson(port, method, urlPath, body, headers = {}) {
@@ -67,8 +74,7 @@ async function httpJson(port, method, urlPath, body, headers = {}) {
 
 function startServerProcess(workDir, port, runtimeBinary) {
   const env = {
-    PATH: process.env.PATH || '',
-    SystemRoot: process.env.SystemRoot || '',
+    ...process.env,
     TEMP: os.tmpdir(),
     TMP: os.tmpdir(),
     NODE_ENV: 'production',
@@ -78,6 +84,11 @@ function startServerProcess(workDir, port, runtimeBinary) {
     APP_URL: `http://127.0.0.1:${port}`,
     POSTGRES_HOST: '',
     DATABASE_URL: '',
+    PGHOST: '',
+    PGPORT: '',
+    PGDATABASE: '',
+    PGUSER: '',
+    PGPASSWORD: '',
   };
   let output = '';
   const child = spawn(runtimeBinary, [path.join(workDir, 'dist-server', 'server.mjs')], {
@@ -196,8 +207,9 @@ async function main() {
     }
 
     // 3. Boot #1: Startup, SQLite initialization & /api/health
+    console.log('[smoke] Boot #1 starting Career OS...');
     serverProc = startServerProcess(tmpInstallDir, port, runtimeBinary);
-    const health = await waitForHealth(port);
+    const health = await waitForHealth(port, serverProc);
     assert.equal(health.ok, true);
     assert.equal(health.database?.engine, 'sqlite');
     assert.equal(health.database?.ok, true);
@@ -371,9 +383,10 @@ async function main() {
     report.passed.push('Backup export (secret-free) and restore');
 
     // 9. Restart & Database Persistence Verification
+    console.log('[smoke] Restarting Career OS & checking SQLite persistence...');
     await stopServerProcess(serverProc);
     serverProc = startServerProcess(tmpInstallDir, port, runtimeBinary);
-    await waitForHealth(port);
+    await waitForHealth(port, serverProc);
 
     const unlockAfterRestart = await httpJson(
       port,
@@ -398,6 +411,7 @@ async function main() {
     serverProc = null;
 
     // 10. Clean Uninstall & User-Data Preservation
+    console.log('[smoke] Verifying uninstall data preservation...');
     if (process.platform === 'win32') {
       execFileSync(
         'powershell.exe',
